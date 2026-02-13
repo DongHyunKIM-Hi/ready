@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Invitation - 모바일 청첩장</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif KR', serif;
+            background: #faf8f5;
+            overflow-x: hidden;
+        }
+
+        /* 언어별 표시/숨김 */
+        .lang-ko { display: block; }
+        .lang-en { display: none; }
+        
+        html[lang="en"] .lang-ko { display: none; }
+        html[lang="en"] .lang-en { display: block; }
+        
+        html[lang="en"] body {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* 언어 선택 버튼 */
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .lang-btn {
+            padding: 8px 16px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            color: #8a7a6a;
+        }
+
+        .lang-btn.active {
+            background: #e91e63;
+            border-color: #e91e63;
+            color: white;
+        }
+
+        .lang-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 헤더 섹션 */
+        .header {
+            text-align: center;
+            padding: 80px 20px 60px;
+            background: linear-gradient(135deg, #ffefd5 0%, #fff8f0 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(233, 30, 99, 0.05) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 핵심 문구 강조 */
+        .main-quote {
+            font-size: 2.2rem;
+            line-height: 1.5;
+            color: #5a4a3a;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+        }
+
+        html[lang="en"] .main-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 2rem;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .main-quote .highlight {
+            display: block;
+            font-size: 2.8rem;
+            font-weight: 500;
+            color: #e91e63;
+            margin: 15px 0;
+            letter-spacing: 2px;
+        }
+
+        html[lang="en"] .main-quote .highlight {
+            font-size: 2.5rem;
+            font-style: italic;
+        }
+
+        .couple-names {
+            font-size: 1.8rem;
+            color: #5a4a3a;
+            margin-top: 40px;
+            letter-spacing: 8px;
+        }
+
+        html[lang="en"] .couple-names {
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 6px;
+        }
+
+        .date-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .date-info h2 {
+            font-size: 1.5rem;
+            color: #5a4a3a;
+            margin-bottom: 10px;
+        }
+
+        .date-info p {
+            font-size: 1.1rem;
+            color: #8a7a6a;
+        }
+
+        /* 비디오 섹션 */
+        .video-section {
+            padding: 60px 20px;
+            text-align: center;
+            background: #ffffff;
+        }
+
+        .video-section h3 {
+            font-size: 1.8rem;
+            color: #5a4a3a;
+            margin-bottom: 30px;
+        }
+
+        html[lang="en"] .video-section h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+        }
+
+        .video-container {
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .video-container video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* 사계절 갤러리 */
+        .season-gallery {
+            padding: 60px 0;
+        }
+
+        .season-title {
+            text-align: center;
+            font-size: 2rem;
+            color: #5a4a3a;
+            margin-bottom: 50px;
+            padding: 0 20px;
+        }
+
+        html[lang="en"] .season-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+        }
+
+        .season-card {
+            margin-bottom: 50px;
+            padding: 0 20px;
+        }
+
+        .season-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .season-name {
+            font-size: 2.2rem;
+            color: #5a4a3a;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .season-emoji {
+            font-size: 2.5rem;
+        }
+
+        .season-desc {
+            font-size: 1.1rem;
+            color: #8a7a6a;
+            font-style: italic;
+        }
+
+        html[lang="en"] .season-desc {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .image-container:active {
+            transform: scale(0.98);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* 봄 테마 */
+        .spring {
+            background: linear-gradient(135deg, #fff9f5 0%, #ffe6f0 100%);
+            padding: 50px 0;
+        }
+
+        .spring .season-name {
+            color: #e91e63;
+        }
+
+        /* 여름 테마 */
+        .summer {
+            background: linear-gradient(135deg, #f0fff4 0%, #e0f7fa 100%);
+            padding: 50px 0;
+        }
+
+        .summer .season-name {
+            color: #00897b;
+        }
+
+        /* 가을 테마 */
+        .autumn {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffe0b2 100%);
+            padding: 50px 0;
+        }
+
+        .autumn .season-name {
+            color: #f57c00;
+        }
+
+        /* 겨울 테마 */
+        .winter {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f4f8 100%);
+            padding: 50px 0;
+        }
+
+        .winter .season-name {
+            color: #1976d2;
+        }
+
+        /* 메시지 섹션 */
+        .message-section {
+            padding: 70px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #ffefd5 0%, #fff8f0 100%);
+        }
+
+        .message-section h3 {
+            font-size: 2rem;
+            color: #5a4a3a;
+            margin-bottom: 30px;
+        }
+
+        html[lang="en"] .message-section h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+        }
+
+        .message-section p {
+            font-size: 1.2rem;
+            color: #8a7a6a;
+            line-height: 2;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        html[lang="en"] .message-section p {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+        }
+
+        /* 푸터 */
+        .footer {
+            padding: 40px 20px;
+            text-align: center;
+            background: #5a4a3a;
+            color: #fff;
+        }
+
+        .footer p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* 애니메이션 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 스크롤 애니메이션 */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .scroll-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 반응형 */
+        @media (max-width: 480px) {
+            .main-quote {
+                font-size: 1.8rem;
+            }
+            
+            .main-quote .highlight {
+                font-size: 2.2rem;
+            }
+            
+            html[lang="en"] .main-quote {
+                font-size: 1.6rem;
+            }
+            
+            html[lang="en"] .main-quote .highlight {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 언어 선택 버튼 -->
+    <div class="language-selector">
+        <button class="lang-btn active" onclick="switchLanguage('ko')" data-lang="ko">한국어</button>
+        <button class="lang-btn" onclick="switchLanguage('en')" data-lang="en">English</button>
+    </div>
+
+    <!-- 헤더 -->
+    <div class="header fade-in">
+        <div class="header-content">
+            <div class="main-quote">
+                <span class="lang-ko">
+                    손을 맞잡고 함께한
+                    <span class="highlight">사계절</span>
+                    우리는 결혼합니다
+                </span>
+                <span class="lang-en">
+                    Holding hands through
+                    <span class="highlight">all four seasons</span>
+                    we are getting married
+                </span>
+            </div>
+            
+            <p class="couple-names">
+                <span class="lang-ko">동현 ❤ 유선</span>
+                <span class="lang-en">DONGHYUN ❤ YISHAN</span>
+            </p>
+            
+            <div class="date-info">
+                <h2>
+                    <span class="lang-ko">📅 2025년 봄</span>
+                    <span class="lang-en">📅 Spring 2025</span>
+                </h2>
+                <p>
+                    <span class="lang-ko">날짜와 장소는 추후 공지</span>
+                    <span class="lang-en">Date and venue to be announced</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 비디오 섹션 -->
+    <div class="video-section scroll-reveal">
+        <h3>
+            <span class="lang-ko">🎬 우리의 이야기</span>
+            <span class="lang-en">🎬 Our Story</span>
+        </h3>
+        <div class="video-container">
+            <iframe src="https://drive.google.com/file/d/1fQb7VNfB4XCjbJl4K_66DitSBVLZL5F3/preview?autoplay=1&mute=1" 
+                    width="100%" 
+                    height="400" 
+                    allow="autoplay"
+                    style="border:none;">
+            </iframe>
+        </div>
+    </div>
+
+    <!-- 사계절 갤러리 -->
+    <div class="season-gallery">
+        <h2 class="season-title scroll-reveal">
+            <span class="lang-ko">사계절 함께한 우리</span>
+            <span class="lang-en">Through the Four Seasons</span>
+        </h2>
+
+        <!-- 봄 -->
+        <div class="season-card spring scroll-reveal">
+            <div class="season-header">
+                <h3 class="season-name">
+                    <span class="season-emoji">🌸</span>
+                    <span class="lang-ko">봄</span>
+                    <span class="lang-en">Spring</span>
+                    <span class="season-emoji">🌸</span>
+                </h3>
+                <p class="season-desc">
+                    <span class="lang-ko">새로운 시작, 설레는 마음</span>
+                    <span class="lang-en">New beginnings, hearts aflutter</span>
+                </p>
+            </div>
+            <div class="image-container">
+                <img src="https://lh3.googleusercontent.com/d/1GVHsHljFI0X33QUc-rU0FN23pprTu2pB" alt="Spring photo">
+            </div>
+        </div>
+
+        <!-- 여름 -->
+        <div class="season-card summer scroll-reveal">
+            <div class="season-header">
+                <h3 class="season-name">
+                    <span class="season-emoji">🌻</span>
+                    <span class="lang-ko">여름</span>
+                    <span class="lang-en">Summer</span>
+                    <span class="season-emoji">🌻</span>
+                </h3>
+                <p class="season-desc">
+                    <span class="lang-ko">뜨거운 열정, 찬란한 순간</span>
+                    <span class="lang-en">Burning passion, brilliant moments</span>
+                </p>
+            </div>
+            <div class="image-container">
+                <img src="https://lh3.googleusercontent.com/d/1tmqW9E4ZTvMnShXrG749iQzt9vtTYKHQ" alt="Summer photo">
+            </div>
+        </div>
+
+        <!-- 가을 -->
+        <div class="season-card autumn scroll-reveal">
+            <div class="season-header">
+                <h3 class="season-name">
+                    <span class="season-emoji">🍂</span>
+                    <span class="lang-ko">가을</span>
+                    <span class="lang-en">Autumn</span>
+                    <span class="season-emoji">🍂</span>
+                </h3>
+                <p class="season-desc">
+                    <span class="lang-ko">깊어가는 사랑, 익어가는 약속</span>
+                    <span class="lang-en">Deepening love, ripening promises</span>
+                </p>
+            </div>
+            <div class="image-container">
+                <img src="https://lh3.googleusercontent.com/d/1CS8QPDUb4dcbI5Ev3vasDgt2JnRA-EZh" alt="Autumn photo">
+            </div>
+        </div>
+
+        <!-- 겨울 -->
+        <div class="season-card winter scroll-reveal">
+            <div class="season-header">
+                <h3 class="season-name">
+                    <span class="season-emoji">❄️</span>
+                    <span class="lang-ko">겨울</span>
+                    <span class="lang-en">Winter</span>
+                    <span class="season-emoji">❄️</span>
+                </h3>
+                <p class="season-desc">
+                    <span class="lang-ko">따뜻한 온기, 영원한 약속</span>
+                    <span class="lang-en">Warm embrace, eternal promise</span>
+                </p>
+            </div>
+            <div class="image-container">
+                <img src="https://lh3.googleusercontent.com/d/1uVykOItL7_b66RhLcMORjitYYJYv1JJc" alt="Winter photo">
+            </div>
+        </div>
+    </div>
+
+    <!-- 메시지 -->
+    <div class="message-section scroll-reveal">
+        <h3>
+            <span class="lang-ko">✨ 소중한 분들을 초대합니다 ✨</span>
+            <span class="lang-en">✨ You Are Invited ✨</span>
+        </h3>
+        <p>
+            <span class="lang-ko">
+                봄, 여름, 가을, 겨울<br>
+                사계절을 함께 보내며<br>
+                서로에게 없어서는 안 될 존재가 되었습니다.<br><br>
+                
+                이제 평생을 함께하는<br>
+                아름다운 여정을 시작하려 합니다.<br><br>
+                
+                저희의 새로운 출발을<br>
+                축복해 주시면 감사하겠습니다.
+            </span>
+            <span class="lang-en">
+                Spring, Summer, Autumn, Winter<br>
+                Through all four seasons together,<br>
+                we have become irreplaceable to each other.<br><br>
+                
+                Now we are ready to begin<br>
+                a beautiful journey of a lifetime.<br><br>
+                
+                We would be honored<br>
+                if you could celebrate<br>
+                this new beginning with us.
+            </span>
+        </p>
+    </div>
+
+    <!-- 푸터 -->
+    <div class="footer">
+        <p>💝 Thank you for celebrating with us 💝</p>
+    </div>
+
+    <script>
+        // 언어 전환 함수
+        function switchLanguage(lang) {
+            const html = document.documentElement;
+            html.setAttribute('lang', lang);
+            
+            // 버튼 활성화 상태 변경
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.getAttribute('data-lang') === lang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // 언어 설정 저장
+            localStorage.setItem('wedding-language', lang);
+        }
+        
+        // 페이지 로드시 저장된 언어 설정 불러오기
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('wedding-language') || 'ko';
+            switchLanguage(savedLang);
+        });
+        
+        // 스크롤 애니메이션
+        const scrollRevealElements = document.querySelectorAll('.scroll-reveal');
+        
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            
+            scrollRevealElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const revealPoint = 100;
+                
+                if (elementTop < windowHeight - revealPoint) {
+                    element.classList.add('active');
+                }
+            });
+        };
+        
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', revealOnScroll);
+        
+        // 초기 로드시 실행
+        revealOnScroll();
+    </script>
+</body>
+</html>
